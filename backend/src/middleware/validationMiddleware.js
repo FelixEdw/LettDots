@@ -5,13 +5,13 @@ export const validateRegister = (req, res, next) => {
     return res.status(400).json({ error: 'Semua kolom pendaftaran harus diisi.' });
   }
 
-  // Simple email format check
+  
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
     return res.status(400).json({ error: 'Format email tidak valid.' });
   }
 
-  // Password validation: minimum 8 characters and combination of letters and numbers
+  
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password harus minimal 8 karakter.' });
   }
@@ -32,7 +32,7 @@ export const validateLogin = (req, res, next) => {
     return res.status(400).json({ error: 'Email dan password harus diisi.' });
   }
 
-  // Enforce password criteria on login as requested
+  
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password harus minimal 8 karakter.' });
   }

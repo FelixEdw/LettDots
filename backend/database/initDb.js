@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
-// Load environmental variables
+
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,7 +17,7 @@ async function init() {
   let connection;
   try {
     console.log('[MySQL Init] Connecting to MySQL server...');
-    // Connect to MySQL server (without specifying DB in case it does not exist yet)
+    
     connection = await mysql.createConnection({
       host: process.env.DB_HOST || 'localhost',
       port: parseInt(process.env.DB_PORT || '3306'),
@@ -40,7 +40,7 @@ async function init() {
     const schemaSql = await fs.readFile(SCHEMA_FILE, 'utf8');
     const seedSql = await fs.readFile(SEED_FILE, 'utf8');
 
-    // Re-create connection with multipleStatements support to run multiple queries in one call
+    
     await connection.end();
     connection = await mysql.createConnection({
       host: process.env.DB_HOST || 'localhost',

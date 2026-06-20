@@ -7,7 +7,7 @@ const router = Router();
 router.use('/auth', authRoutes);
 router.use('/articles', articleRoutes);
 
-// Server health check
+
 router.get('/health', (req, res) => {
   res.json({
     status: 'ok',

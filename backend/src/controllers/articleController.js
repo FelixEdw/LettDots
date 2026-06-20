@@ -71,7 +71,7 @@ export const deleteArticle = async (req, res) => {
 };
 
 export const toggleLike = async (req, res) => {
-  const { id } = req.params; // Article ID
+  const { id } = req.params; 
   const userId = req.user.id;
 
   try {
@@ -91,7 +91,7 @@ export const toggleLike = async (req, res) => {
       liked = true;
     }
 
-    // Return current like state and updated like count
+    
     const updatedArticle = await ArticleModel.findById(id, userId);
     res.json({
       liked,
@@ -104,7 +104,7 @@ export const toggleLike = async (req, res) => {
 };
 
 export const addComment = async (req, res) => {
-  const { id } = req.params; // Article ID
+  const { id } = req.params; 
   const { content } = req.body;
   const userId = req.user.id;
 

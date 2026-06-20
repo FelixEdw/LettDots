@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const SCORES_FILE = path.join(DATA_DIR, 'scores.json');
 
-// Mock curated words list
+
 const SUGGESTED_WORDS = [
   'LETTERDOTS',
   'PLAYGROUND',
@@ -23,7 +23,7 @@ const SUGGESTED_WORDS = [
   'WEB DESIGN'
 ];
 
-// Helper to ensure scores file exists and read scores
+
 async function readScoresFromFile() {
   try {
     await fs.mkdir(DATA_DIR, { recursive: true });
@@ -31,7 +31,7 @@ async function readScoresFromFile() {
       const data = await fs.readFile(SCORES_FILE, 'utf8');
       return JSON.parse(data);
     } catch (readErr) {
-      // File does not exist, initialize empty array
+      
       await fs.writeFile(SCORES_FILE, JSON.stringify([], null, 2));
       return [];
     }
@@ -41,7 +41,7 @@ async function readScoresFromFile() {
   }
 }
 
-// Helper to write scores
+
 async function writeScoresToFile(scores) {
   try {
     await fs.mkdir(DATA_DIR, { recursive: true });
@@ -62,7 +62,7 @@ export const getHealth = (req, res) => {
 };
 
 export const getWords = (req, res) => {
-  // Return random 5 words
+  
   const shuffled = [...SUGGESTED_WORDS].sort(() => 0.5 - Math.random());
   res.json({
     words: shuffled.slice(0, 5)
@@ -72,7 +72,7 @@ export const getWords = (req, res) => {
 export const getScores = async (req, res) => {
   try {
     const scores = await readScoresFromFile();
-    // Return scores sorted descending by points
+    
     const sorted = scores.sort((a, b) => b.score - a.score).slice(0, 10);
     res.json(sorted);
   } catch (err) {

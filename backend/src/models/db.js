@@ -14,7 +14,7 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-// Auto-test the connection pool
+
 (async () => {
   try {
     const connection = await pool.getConnection();

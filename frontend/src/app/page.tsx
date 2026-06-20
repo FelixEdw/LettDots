@@ -19,7 +19,7 @@ interface Article {
   author_domicile: string;
   likes_count: number;
   comments_count: number;
-  is_liked: number; // 1 or 0
+  is_liked: number; 
 }
 
 interface Comment {
@@ -50,12 +50,12 @@ interface PopularAuthor {
 const BACKEND_URL = 'http://localhost:5000/api';
 
 export default function Home() {
-  // Authentication State
+  
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   
-  // Auth Form Fields
+  
   const [logEmail, setLogEmail] = useState('');
   const [logPassword, setLogPassword] = useState('');
   
@@ -66,11 +66,11 @@ export default function Home() {
   const [regBirthDate, setRegBirthDate] = useState('');
   const [regDomicile, setRegDomicile] = useState('');
 
-  // Password Validations
+  
   const [regPasswordError, setRegPasswordError] = useState('');
   const [logPasswordError, setLogPasswordError] = useState('');
 
-  // Blog/Articles State
+  
   const [articles, setArticles] = useState<Article[]>([]);
   const [popularArticles, setPopularArticles] = useState<PopularArticle[]>([]);
   const [popularAuthors, setPopularAuthors] = useState<PopularAuthor[]>([]);
@@ -80,12 +80,12 @@ export default function Home() {
   const [newContent, setNewContent] = useState('');
   const [commentText, setCommentText] = useState('');
 
-  // App & Alert States
+  
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
   const [errorAlert, setErrorAlert] = useState<string | null>(null);
   const [successAlert, setSuccessAlert] = useState<string | null>(null);
 
-  // Sync token from localStorage on mount
+  
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
@@ -96,7 +96,7 @@ export default function Home() {
     checkBackend(savedToken);
   }, []);
 
-  // Check Backend Health & Fetch Data
+  
   const checkBackend = async (activeToken?: string | null) => {
     const currentToken = activeToken !== undefined ? activeToken : token;
     try {
@@ -113,13 +113,13 @@ export default function Home() {
     }
   };
 
-  // Poll backend health status
+  
   useEffect(() => {
     const interval = setInterval(() => checkBackend(token), 10000);
     return () => clearInterval(interval);
   }, [token]);
 
-  // Fetch Articles
+  
   const fetchArticles = async (activeToken?: string | null) => {
     const currentToken = activeToken !== undefined ? activeToken : token;
     try {
@@ -138,7 +138,7 @@ export default function Home() {
     }
   };
 
-  // Fetch Popular Board Stats
+  
   const fetchPopularStats = async () => {
     try {
       const res = await fetch(`${BACKEND_URL}/articles/popular`);
@@ -152,7 +152,7 @@ export default function Home() {
     }
   };
 
-  // Real-time password validation (8 characters, letter and number combination)
+  
   const validatePasswordStrength = (pwd: string, isRegister: boolean) => {
     if (!pwd) {
       if (isRegister) setRegPasswordError('');
@@ -179,13 +179,13 @@ export default function Home() {
     }
   };
 
-  // Handle register
+  
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorAlert(null);
     setSuccessAlert(null);
 
-    // Final password check
+    
     const hasLetters = /[a-zA-Z]/.test(regPassword);
     const hasNumbers = /[0-9]/.test(regPassword);
     if (regPassword.length < 8 || !hasLetters || !hasNumbers) {
@@ -213,14 +213,14 @@ export default function Home() {
         return;
       }
 
-      // Successful register logs in user immediately
+      
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
       setToken(data.token);
       setUser(data.user);
       setSuccessAlert('Pendaftaran berhasil! Selamat datang.');
 
-      // Clear forms
+      
       setRegEmail('');
       setRegPassword('');
       setRegFullName('');
@@ -228,7 +228,7 @@ export default function Home() {
       setRegBirthDate('');
       setRegDomicile('');
 
-      // Refresh Data
+      
       fetchArticles(data.token);
       fetchPopularStats();
     } catch (err) {
@@ -236,7 +236,7 @@ export default function Home() {
     }
   };
 
-  // Handle login
+  
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorAlert(null);
@@ -264,7 +264,7 @@ export default function Home() {
       setLogEmail('');
       setLogPassword('');
 
-      // Refresh Data
+      
       fetchArticles(data.token);
       fetchPopularStats();
     } catch (err) {
@@ -272,7 +272,7 @@ export default function Home() {
     }
   };
 
-  // Handle logout
+  
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -282,11 +282,11 @@ export default function Home() {
     setWriteMode(false);
     setSelectedArticle(null);
 
-    // Refresh as guest
+    
     fetchArticles(null);
   };
 
-  // Handle create article
+  
   const handleCreateArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorAlert(null);
@@ -318,7 +318,7 @@ export default function Home() {
       setNewContent('');
       setWriteMode(false);
 
-      // Refresh Data
+      
       fetchArticles(token);
       fetchPopularStats();
     } catch (err) {
@@ -326,15 +326,15 @@ export default function Home() {
     }
   };
 
-  // Handle like toggle
+  
   const handleLike = async (articleId: number, e: React.MouseEvent) => {
-    e.stopPropagation(); // Avoid triggering open detail view
+    e.stopPropagation(); 
     if (!token) {
       setErrorAlert('Silakan login terlebih dahulu untuk menyukai artikel.');
       return;
     }
 
-    // Pessimistic or Optimistic UI update. Let's do an optimistic update for smoothness!
+    
     const updatedArticles = articles.map(art => {
       if (art.id === articleId) {
         const liked = art.is_liked === 1;
@@ -348,7 +348,7 @@ export default function Home() {
     });
     setArticles(updatedArticles);
 
-    // Update inside selected modal article too, if open
+    
     if (selectedArticle && selectedArticle.id === articleId) {
       const liked = selectedArticle.is_liked === 1;
       setSelectedArticle({
@@ -365,18 +365,18 @@ export default function Home() {
       });
 
       if (!res.ok) {
-        // Rollback on fail
+        
         fetchArticles(token);
       } else {
-        // Refresh popular stats since scores changed
+        
         fetchPopularStats();
       }
     } catch (err) {
-      fetchArticles(token); // Rollback
+      fetchArticles(token); 
     }
   };
 
-  // Handle delete article
+  
   const handleDeleteArticle = async (articleId: number, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!token) return;
@@ -400,7 +400,7 @@ export default function Home() {
         setSelectedArticle(null);
       }
       
-      // Refresh Data
+      
       fetchArticles(token);
       fetchPopularStats();
     } catch (err) {
@@ -408,7 +408,7 @@ export default function Home() {
     }
   };
 
-  // Handle open article details and comments
+  
   const handleOpenDetail = async (article: Article) => {
     setErrorAlert(null);
     setSelectedArticle(article);
@@ -421,14 +421,14 @@ export default function Home() {
       const res = await fetch(`${BACKEND_URL}/articles/${article.id}`, { headers });
       if (res.ok) {
         const data = await res.json();
-        setSelectedArticle(data); // Includes comments
+        setSelectedArticle(data); 
       }
     } catch (err) {
       console.error('Failed to load article comments:', err);
     }
   };
 
-  // Handle add comment
+  
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) {
@@ -455,7 +455,7 @@ export default function Home() {
 
       setCommentText('');
 
-      // Refresh detail views comments list
+      
       const detailRes = await fetch(`${BACKEND_URL}/articles/${selectedArticle.id}`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
@@ -463,7 +463,7 @@ export default function Home() {
         const updatedDetail = await detailRes.json();
         setSelectedArticle(updatedDetail);
 
-        // Update comment count on feed article
+        
         setArticles(prev => prev.map(art => {
           if (art.id === selectedArticle.id) {
             return { ...art, comments_count: updatedDetail.comments_count };
@@ -476,7 +476,7 @@ export default function Home() {
     }
   };
 
-  // Format date helper
+  
   const formatDate = (isoString: string) => {
     try {
       const date = new Date(isoString);
@@ -492,7 +492,7 @@ export default function Home() {
     }
   };
 
-  // Format short date helper (birth date)
+  
   const formatBirthDate = (dateStr: string) => {
     try {
       const date = new Date(dateStr);
@@ -508,7 +508,7 @@ export default function Home() {
 
   return (
     <div className={styles.container}>
-      {/* Header / Navbar */}
+      {}
       <header className={styles.header}>
         <div className={styles.logo} onClick={() => { setWriteMode(false); setSelectedArticle(null); }}>
           LetterDots <span className={styles.logoDot} />
@@ -598,10 +598,10 @@ export default function Home() {
           </div>
         </aside>
 
-        {/* Middle Section: Articles Feed / Editor */}
+        {}
         <section className={styles.feedSection}>
           
-          {/* Write Article Button Trigger */}
+          {}
           {token && !writeMode && (
             <div className={styles.createTriggerCard} onClick={() => setWriteMode(true)}>
               <span className={styles.createTriggerText}>
@@ -616,7 +616,7 @@ export default function Home() {
             </div>
           )}
 
-          {/* Write Article Form */}
+          {}
           {token && writeMode && (
             <div className={styles.card}>
               <div className={styles.cardTitle}>
@@ -654,7 +654,7 @@ export default function Home() {
             </div>
           )}
 
-          {/* Feed List */}
+          {}
           {backendStatus === 'offline' ? (
             <div className={styles.card} style={{ alignItems: 'center', textAlign: 'center', padding: '3rem' }}>
               <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Backend offline</h3>
@@ -747,7 +747,7 @@ export default function Home() {
               </div>
 
               {authTab === 'login' ? (
-                // Login Form
+                
                 <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div className={styles.formGroup}>
                     <label>Email</label>
@@ -784,7 +784,7 @@ export default function Home() {
                   </button>
                 </form>
               ) : (
-                // Register Form
+                
                 <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div className={styles.formGroup}>
                     <label>Nama Lengkap</label>
@@ -882,7 +882,7 @@ export default function Home() {
               )}
             </div>
           ) : (
-            // Profile Card
+            
             <div className={styles.card}>
               <div className={styles.profileCard}>
                 <div className={styles.profileHeader}>
@@ -910,7 +910,7 @@ export default function Home() {
         </aside>
       </main>
 
-      {/* Modal: View Details & Comments */}
+      {}
       {selectedArticle && (
         <div className={styles.modalOverlay} onClick={() => setSelectedArticle(null)}>
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
@@ -939,7 +939,7 @@ export default function Home() {
                   {selectedArticle.content}
                 </div>
 
-                {/* Modal Footer (Like and Actions) */}
+                {}
                 <div className={styles.articleFooter} style={{ margin: 0, paddingBottom: 0 }}>
                   <div className={styles.articleActions}>
                     <button
@@ -967,7 +967,7 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Comments Section */}
+              {}
               <div className={styles.commentsSection}>
                 <h3 className={styles.commentsTitle}>
                   Kolom Komentar 
@@ -976,7 +976,7 @@ export default function Home() {
                   </span>
                 </h3>
 
-                {/* Comment list */}
+                {}
                 <div className={styles.commentList}>
                   {!selectedArticle.comments || selectedArticle.comments.length === 0 ? (
                     <div className={styles.emptyState} style={{ padding: '2rem 0' }}>
@@ -1029,7 +1029,7 @@ export default function Home() {
   );
 }
 
-// Sub-component to fetch and render full user details in sidebar asynchronously
+
 function ProfileDetails({ token, formatBirthDate }: { token: string, formatBirthDate: (s: string) => string }) {
   const [profile, setProfile] = useState<{ birth_place: string; birth_date: string; domicile: string } | null>(null);
   const [loading, setLoading] = useState(true);

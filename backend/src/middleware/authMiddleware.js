@@ -26,7 +26,7 @@ export const optionalAuth = (req, res, next) => {
       const decoded = jwt.verify(token, JWT_SECRET);
       req.user = decoded;
     } catch (err) {
-      // Ignore invalid token, treat as guest
+      
     }
   }
   next();

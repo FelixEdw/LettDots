@@ -44,7 +44,7 @@ export const ArticleModel = {
     return result.affectedRows > 0;
   },
 
-  // Fitur pengecekkan artikel paling populer (like terbanyak)
+  
   getPopularArticles: async (limit = 5) => {
     const query = `
       SELECT 
@@ -60,7 +60,7 @@ export const ArticleModel = {
     return rows;
   },
 
-  // Fitur pengecekkan user dengan like terbanyak
+  
   getPopularAuthors: async (limit = 5) => {
     const query = `
       SELECT 

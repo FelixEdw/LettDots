@@ -20,7 +20,7 @@ export default function ParticleCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number | null>(null);
   
-  // Track text change to trigger transition animation
+  
   const lastTextRef = useRef<string>(text);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function ParticleCanvas({
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    // Resize handler
+    
     const resizeCanvas = () => {
       const parent = canvas.parentElement;
       if (parent) {
@@ -41,7 +41,7 @@ export default function ParticleCanvas({
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Color palettes
+    
     const getColors = (themeName: string): string[] => {
       switch (themeName) {
         case 'cyberpunk':
@@ -73,7 +73,7 @@ export default function ParticleCanvas({
       density: number;
 
       constructor(x: number, y: number, color: string) {
-        // Start randomly scattered
+        
         this.x = Math.random() * canvasWidth;
         this.y = Math.random() * canvasHeight;
         this.baseX = x;
@@ -94,35 +94,35 @@ export default function ParticleCanvas({
       }
 
       update(mouseX: number | null, mouseY: number | null) {
-        // Friction and restore speeds
+        
         const friction = 0.88;
         const returnForce = 0.08;
 
-        // Return force to base coordinates
+        
         const dxBase = this.baseX - this.x;
         const dyBase = this.baseY - this.y;
         this.vx += dxBase * returnForce;
         this.vy += dyBase * returnForce;
 
-        // Mouse interaction force
+        
         if (mouseX !== null && mouseY !== null) {
           const dxMouse = mouseX - this.x;
           const dyMouse = mouseY - this.y;
           const distance = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
-          const maxDistance = 100; // Mouse push radius
+          const maxDistance = 100; 
 
           if (distance < maxDistance) {
             const force = (maxDistance - distance) / maxDistance;
             const forceDirX = dxMouse / distance;
             const forceDirY = dyMouse / distance;
 
-            // Push particles away from mouse
+            
             this.vx -= forceDirX * force * this.density * 0.6;
             this.vy -= forceDirY * force * this.density * 0.6;
           }
         }
 
-        // Apply friction and move
+        
         this.vx *= friction;
         this.vy *= friction;
         this.x += this.vx;
@@ -132,7 +132,7 @@ export default function ParticleCanvas({
 
     let particles: Particle[] = [];
 
-    // Rasterize text to find coordinates
+    
     const initParticles = (textToRender: string) => {
       particles = [];
       if (!textToRender) return;
@@ -141,11 +141,11 @@ export default function ParticleCanvas({
       const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
       if (!tempCtx) return;
 
-      // Make temporary size large enough
+      
       tempCanvas.width = canvasWidth;
       tempCanvas.height = canvasHeight;
 
-      // Draw text in temporary canvas centered
+      
       const fontSize = Math.min(canvasWidth / (textToRender.length * 0.65), 110);
       tempCtx.fillStyle = '#ffffff';
       tempCtx.font = `bold ${fontSize}px sans-serif`;
@@ -153,16 +153,16 @@ export default function ParticleCanvas({
       tempCtx.textBaseline = 'middle';
       tempCtx.fillText(textToRender, tempCanvas.width / 2, tempCanvas.height / 2);
 
-      // Get image data
+      
       const imgData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
       const data = imgData.data;
 
-      // Adjust particle step according to screen size
+      
       const step = canvasWidth < 600 ? 5 : 6;
 
       for (let y = 0; y < tempCanvas.height; y += step) {
         for (let x = 0; x < tempCanvas.width; x += step) {
-          // Check pixel alpha (stored at index = (y * width + x) * 4 + 3)
+          
           const index = (y * tempCanvas.width + x) * 4;
           const alpha = data[index + 3];
 
@@ -174,11 +174,11 @@ export default function ParticleCanvas({
       }
     };
 
-    // Initialize particles
+    
     initParticles(text);
     lastTextRef.current = text;
 
-    // Mouse coordinates tracker
+    
     let mouseX: number | null = null;
     let mouseY: number | null = null;
 
@@ -196,17 +196,17 @@ export default function ParticleCanvas({
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('mouseleave', handleMouseLeave);
 
-    // Animation Loop
+    
     const animate = () => {
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-      // Update and draw particles
+      
       for (let i = 0; i < particles.length; i++) {
         particles[i].update(mouseX, mouseY);
         particles[i].draw(ctx);
       }
 
-      // Draw connection lines if enabled
+      
       if (connectParticles && particles.length > 0) {
         ctx.lineWidth = 0.5;
         const maxDist = 20;
