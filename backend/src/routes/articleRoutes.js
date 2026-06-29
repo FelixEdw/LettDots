@@ -3,6 +3,7 @@ import {
   createArticle,
   getAllArticles,
   getArticleDetail,
+  getArticleByDomicile,
   deleteArticle,
   toggleLike,
   addComment,
@@ -17,6 +18,7 @@ router.get('/popular', getPopularStats);
 
 
 router.get('/', optionalAuth, getAllArticles);
+router.get('/search', optionalAuth, getArticleByDomicile);
 router.get('/:id', optionalAuth, getArticleDetail);
 
 

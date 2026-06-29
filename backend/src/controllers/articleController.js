@@ -30,6 +30,21 @@ export const getAllArticles = async (req, res) => {
   }
 };
 
+export const getArticleByDomicile = async (req, res) => {
+  try {
+    const { domicile } = req.query;
+    if (!domicile) {
+      return res.status(400).json({ error: 'Parameter domicile wajib diisi' });
+    }
+    const currentUserId = req.user ? req.user.id : null;
+    const articles = await ArticleModel.findByDomicile(domicile, currentUserId);
+    res.json(articles);
+  } catch (err) {
+    console.error('[getArticleByDomicile] Error:', err);
+    res.status(500).json({ error: 'Terjadi kesalahan server' });
+  }
+}
+
 export const getArticleDetail = async (req, res) => {
   const { id } = req.params;
   const currentUserId = req.user ? req.user.id : null;

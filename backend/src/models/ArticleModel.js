@@ -39,6 +39,27 @@ export const ArticleModel = {
     return rows[0] || null;
   },
 
+  findByDomicile: async (domicile, currentUserId = null) => {
+    const query = `
+      SELECT 
+        a.id, a.title, a.content, a.created_at, a.user_id,
+        u.full_name AS author_name, u.domicile AS author_domicile,
+        (SELECT COUNT(*) FROM likes l WHERE l.article_id = a.id) AS likes_count,
+        (SELECT COUNT(*) FROM comments c WHERE c.article_id = a.id) AS comments_count,
+        (CASE WHEN ? IS NOT NULL AND EXISTS(SELECT 1 FROM likes l WHERE l.article_id = a.id AND l.user_id = ?) THEN 1 ELSE 0 END) AS is_liked
+      FROM articles a
+      JOIN users u ON a.user_id = u.id
+      WHERE u.domicile LIKE ?
+      ORDER BY a.created_at DESC
+    `;
+    const [rows] = await db.execute(query, [
+    currentUserId,
+    currentUserId,
+    `%${domicile}%`
+]);
+    return rows;
+  },
+
   delete: async (id) => {
     const [result] = await db.execute('DELETE FROM articles WHERE id = ?', [id]);
     return result.affectedRows > 0;

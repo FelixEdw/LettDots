@@ -79,6 +79,8 @@ export default function Home() {
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
   const [commentText, setCommentText] = useState('');
+  const [domicileQuery, setDomicileQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
 
   
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
@@ -326,6 +328,45 @@ export default function Home() {
     }
   };
 
+  const handleSearchByDomicile = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setErrorAlert(null);
+
+  const query = domicileQuery.trim();
+  if (!query) {
+    handleClearSearch();
+    return;
+  }
+
+  try {
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(
+      `${BACKEND_URL}/articles/search?domicile=${encodeURIComponent(query)}`,
+      { headers }
+    );
+    const data = await res.json();
+
+    if (!res.ok) {
+      setErrorAlert(data.error || 'Gagal mencari artikel.');
+      return;
+    }
+
+    setArticles(data);
+    setIsSearching(true);
+  } catch (err) {
+    setErrorAlert('Koneksi ke server gagal.');
+  }
+};
+
+const handleClearSearch = () => {
+  setDomicileQuery('');
+  setIsSearching(false);
+  fetchArticles(token);
+};
   
   const handleLike = async (articleId: number, e: React.MouseEvent) => {
     e.stopPropagation(); 
@@ -654,6 +695,31 @@ export default function Home() {
             </div>
           )}
 
+          <div className={styles.card} style={{ marginBottom: '1rem' }}>
+            <form onSubmit={handleSearchByDomicile} style={{ display: 'flex', gap: '0.5rem' }}>
+              <input
+                type="text"
+                value={domicileQuery}
+                onChange={(e) => setDomicileQuery(e.target.value)}
+                placeholder="Cari artikel berdasarkan domisili penulis (contoh: Bandung)..."
+                className={styles.input}
+                style={{ flex: 1 }}
+              />
+              <button type="submit" className={styles.button}>
+                Cari
+              </button>
+              {isSearching && (
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.buttonSecondary}`}
+                  onClick={handleClearSearch}
+                >
+                  Reset
+                </button>
+              )}
+            </form>
+          </div>
+
           {}
           {backendStatus === 'offline' ? (
             <div className={styles.card} style={{ alignItems: 'center', textAlign: 'center', padding: '3rem' }}>
@@ -664,9 +730,13 @@ export default function Home() {
             </div>
           ) : articles.length === 0 ? (
             <div className={styles.card} style={{ alignItems: 'center', textAlign: 'center', padding: '3rem' }}>
-              <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>Belum ada artikel</h3>
+              <h3 style={{ fontSize: '1.25rem', marginTop: '1rem' }}>
+                {isSearching ? 'Tidak ada artikel ditemukan' : 'Belum ada artikel'}
+              </h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>
-                Jadilah orang pertama yang menulis artikel dengan mendaftar dan mempublikasikannya!
+                {isSearching
+                  ? `Tidak ada penulis dengan domisili "${domicileQuery}".`
+                  : 'Jadilah orang pertama yang menulis artikel dengan mendaftar dan mempublikasikannya!'}
               </p>
             </div>
           ) : (
